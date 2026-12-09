@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10101a"><link rel="manifest" href="manifest.json">
+<title>Anime Dub BD</title>
+<style>
+:root{--bg:#0d0d16;--panel:#171725;--panel2:#202033;--text:#f6f4ff;--muted:#aaa8bd;--accent:#a78bfa;--pink:#f472b6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{position:sticky;top:0;background:#10101aee;backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid #29283b}
+.nav{max-width:1100px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:14px}.brand{font-weight:900;font-size:21px;white-space:nowrap}.brand b{color:var(--pink)}.spacer{flex:1}
+button,.btn{border:0;border-radius:12px;padding:10px 14px;background:var(--accent);color:#171323;font-weight:750;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid #37364d}
+input,textarea,select{width:100%;background:#10101b;border:1px solid #38374d;color:var(--text);border-radius:10px;padding:12px;font:inherit}
+main{max-width:1100px;margin:auto;padding:22px 18px 60px}.hero{padding:28px;border-radius:22px;background:linear-gradient(120deg,#39245d,#1d2448 60%,#422344);margin:12px 0 28px}
+.hero h1{font-size:clamp(26px,5vw,44px);margin:0 0 8px}.muted{color:var(--muted)}.toolbar{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:15px}.card{background:var(--panel);border:1px solid #29283b;border-radius:15px;overflow:hidden;cursor:pointer}.poster{height:205px;background:linear-gradient(145deg,#4b3674,#242b50);display:flex;align-items:center;justify-content:center;font-size:52px}.cardbody{padding:12px}.card h3{font-size:15px;margin:0 0 5px}.tag{font-size:11px;color:#d7caff;background:#32284d;padding:4px 8px;border-radius:20px;display:inline-block}
+section{margin:28px 0}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.panel{background:var(--panel);border:1px solid #302f43;border-radius:16px;padding:18px;margin-top:14px}
+.hidden{display:none!important}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.formgrid .wide{grid-column:1/-1}
+.detailtop{display:grid;grid-template-columns:170px 1fr;gap:18px}.detailtop .poster{height:230px;border-radius:14px}.episode{padding:13px;background:var(--panel2);border-radius:11px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+video{width:100%;max-height:65vh;background:#000;border-radius:14px;margin-top:12px}
+#player{margin-top:18px;padding:16px;background:#090910;border:1px solid #39364f;border-radius:16px}
+.playerbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.playerframe{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin-top:12px}
+.playerframe video,.playerframe iframe{width:100%;height:100%;max-height:none;border:0;object-fit:contain;margin:0}
+.empty-player{display:grid;place-items:center;min-height:180px;color:var(--muted);text-align:center;padding:20px}
+.poster.has-image{background-size:cover;background-position:center}
+footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid #29283b}
+@media(max-width:600px){.formgrid{grid-template-columns:1fr}.detailtop{grid-template-columns:110px 1fr}.detailtop .poster{height:160px}.nav{padding:12px}.brand{font-size:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.poster{height:175px}.cardbody{padding:10px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">ANIME <b>DUB BD</b></div><div class="spacer"></div><button class="secondary" onclick="showHome()">হোম</button><button onclick="showAdmin()">Admin</button></div></header>
+<main>
+<div id="home">
+<div class="hero"><div class="tag">BANGLA ANIME HUB</div><h1>আপনার পছন্দের Anime, বাংলায়</h1><p class="muted">বাংলা ডাবিং এনিমি এক জায়গায় দেখুন।</p></div>
+<div class="toolbar"><input id="search" placeholder="Anime খুঁজুন..." oninput="render()"><select id="filter" onchange="render()" style="max-width:170px"><option value="">সব ক্যাটাগরি</option><option>Action</option><option>Adventure</option><option>Fantasy</option><option>Romance</option></select></div>
+<section><div class="sectionhead"><h2>Anime Library</h2><span class="muted" id="count"></span></div><div class="grid" id="cards"></div></section>
+</div>
+<div id="detail" class="hidden"></div>
+<div id="admin" class="hidden">
+<h1>Admin Panel</h1><p class="muted">এখানে যোগ করা তথ্য এই ব্রাউজারের ডিভাইসেই সংরক্ষিত হবে। এটি এখনো অনলাইন সার্ভার নয়।</p>
+<div class="panel"><h3>নতুন Anime যোগ করুন</h3><form id="animeForm" class="formgrid">
+<input name="title" placeholder="Anime-এর নাম" required><select name="category"><option>Action</option><option>Adventure</option><option>Fantasy</option><option>Romance</option></select>
+<input name="year" type="number" placeholder="সাল"><input name="poster" placeholder="Poster image URL (ঐচ্ছিক)">
+<textarea class="wide" name="description" placeholder="Anime সম্পর্কে সংক্ষিপ্ত বর্ণনা"></textarea><button class="wide">Anime যোগ করুন</button>
+</form></div>
+<div class="panel"><h3>Episode যোগ করুন</h3><form id="episodeForm" class="formgrid">
+<select name="animeId" id="animeSelect" required></select><input name="episode" placeholder="Episode নম্বর/নাম" required>
+<input class="wide" name="video" placeholder="অনুমোদিত MP4 / HLS (.m3u8) / Embed URL" required><button class="wide">Episode যোগ করুন</button>
+</form></div>
+<div class="panel"><h3>আপনার Anime তালিকা</h3><div id="adminList"></div></div>
+</div>
+</main><footer>Anime Dub BD • Streaming Demo</footer>
+<script>
+const KEY='anime-dub-bd-v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||[
+{id:'demo1',title:'Demo Anime',category:'Adventure',year:'2026',poster:'',description:'এটি শুধু ডেমো। নিজের বা লাইসেন্সপ্রাপ্ত কনটেন্ট যোগ করুন।',episodes:[]}
+];
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showHome(){hideAll();document.getElementById('home').classList.remove('hidden');render()}
+function showAdmin(){hideAll();document.getElementById('admin').classList.remove('hidden');adminRender()}
+function hideAll(){['home','detail','admin'].forEach(x=>document.getElementById(x).classList.add('hidden'))}
+function render(){
+ let q=(document.getElementById('search')?.value||'').toLowerCase(), f=document.getElementById('filter')?.value||'';
+ let list=data.filter(a=>a.title.toLowerCase().includes(q)&&(!f||a.category===f));
+ document.getElementById('count').textContent=list.length+'টি';
+ document.getElementById('cards').innerHTML=list.map(a=>`<article class="card" onclick="openAnime('${a.id}')"><div class="poster" style="${a.poster?`background-image:url('${esc(a.poster)}');background-size:cover;background-position:center`:''}">${a.poster?'':'🎬'}</div><div class="cardbody"><h3>${esc(a.title)}</h3><span class="tag">${esc(a.category)}</span><p class="muted">${a.episodes.length} Episodes</p></div></article>`).join('')||'<p class="muted">কোনো Anime পাওয়া যায়নি।</p>';
+}
+function openAnime(id){let a=data.find(x=>x.id===id);if(!a)return;hideAll();let d=document.getElementById('detail');d.classList.remove('hidden');d.innerHTML=`<button class="secondary" onclick="showHome()">← ফিরে যান</button><div class="panel detailtop"><div class="poster ${a.poster?'has-image':''}" style="${a.poster?`background-image:url('${esc(a.poster)}')`:''}">${a.poster?'':'🎬'}</div><div><h1>${esc(a.title)}</h1><span class="tag">${esc(a.category)}</span><p class="muted">${esc(a.year||'')} • ${a.episodes.length} Episodes</p><p>${esc(a.description)}</p></div></div><section><h2>Episodes</h2><div>${a.episodes.map((e,i)=>`<div class="episode"><span>${esc(e.name||('Episode '+(i+1)))}</span><button onclick="playEpisode('${a.id}',${i})">Play</button></div>`).join('')||'<p class="muted">এখনো Episode যোগ করা হয়নি।</p>'}</div><div id="player"></div></section>`}
+function playEpisode(id,i){
+ const anime=data.find(a=>a.id===id), e=anime?.episodes[i], box=document.getElementById('player');
+ if(!e||!box)return;
+ const raw=String(e.url||'').trim(); let u;
+ try{u=new URL(raw,location.href)}catch{box.innerHTML='<p class="muted">ভিডিও লিংকটি সঠিক নয়। Admin Panel থেকে ঠিক করুন।</p>';return}
+ if(!['https:','http:'].includes(u.protocol)){box.innerHTML='<p class="muted">শুধু http/https ভিডিও লিংক ব্যবহার করুন।</p>';return}
+ const isEmbed=/youtube\.com\/embed|youtu\.be|player\.vimeo\.com|embed/i.test(u.href), isHls=/\.m3u8($|\?)/i.test(u.href);
+ box.innerHTML=`<div class="playerbar"><h3>${esc(anime.title)} — ${esc(e.name||('Episode '+(i+1)))}</h3><button class="secondary" onclick="document.getElementById('player').innerHTML=''">বন্ধ করুন</button></div><div class="playerframe" id="playerFrame"><div class="empty-player">ভিডিও লোড হচ্ছে…</div></div><p class="muted">ভিডিও না চললে সরাসরি MP4/HLS অথবা অনুমোদিত Embed URL ব্যবহার করুন।</p>`;
+ const frame=document.getElementById('playerFrame');
+ if(isEmbed){frame.innerHTML=`<iframe src="${esc(u.href)}" title="${esc(e.name||'Anime episode')}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;}
+ else if(isHls){
+  frame.innerHTML='<video id="animeVideo" controls playsinline preload="metadata"></video>'; const v=document.getElementById('animeVideo');
+  if(v.canPlayType('application/vnd.apple.mpegurl'))v.src=u.href;
+  else{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/hls.js@latest';script.onload=()=>{if(window.Hls&&Hls.isSupported()){const h=new Hls();h.loadSource(u.href);h.attachMedia(v)}else frame.innerHTML='<div class="empty-player">এই ডিভাইসে HLS চলছে না। MP4 বা Embed লিংক ব্যবহার করুন।</div>'};script.onerror=()=>frame.innerHTML='<div class="empty-player">HLS প্লেয়ার লোড হয়নি। ইন্টারনেট পরীক্ষা করুন।</div>';document.head.appendChild(script)}
+ }else{frame.innerHTML='<video controls playsinline preload="metadata"></video>';const v=frame.querySelector('video');v.src=u.href;v.onerror=()=>frame.innerHTML='<div class="empty-player">ভিডিও চলছে না। সরাসরি MP4 URL বা কাজ করে এমন Embed URL দিন।</div>'}
+ box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('animeForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);data.unshift({id:'a'+Date.now(),title:f.get('title'),category:f.get('category'),year:f.get('year'),poster:f.get('poster'),description:f.get('description'),episodes:[]});save();e.target.reset();adminRender();alert('Anime যোগ হয়েছে')};
+document.getElementById('episodeForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),a=data.find(x=>x.id===f.get('animeId'));if(a){a.episodes.push({name:f.get('episode'),url:f.get('video')});save();e.target.reset();adminRender();alert('Episode যোগ হয়েছে')}};
+function adminRender(){document.getElementById('animeSelect').innerHTML=data.map(a=>`<option value="${a.id}">${esc(a.title)}</option>`).join('');document.getElementById('adminList').innerHTML=data.map(a=>`<div class="episode"><span>${esc(a.title)} (${a.episodes.length})</span><button class="secondary" onclick="removeAnime('${a.id}')">Delete</button></div>`).join('')||'<p>কোনো Anime নেই</p>'}
+function removeAnime(id){if(confirm('এই Anime মুছে ফেলবেন?')){data=data.filter(a=>a.id!==id);save();adminRender()}}
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
